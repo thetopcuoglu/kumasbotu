@@ -1,16 +1,22 @@
 require('dotenv').config();
 
+const express = require('express');
 const { initFirebase } = require('./firebase/firebase');
 const { createBot } = require('./bot/bot');
 
-/**
- * Uygulamayı başlat:
- * 1. Ortam değişkenlerini doğrula
- * 2. Firebase'i başlat
- * 3. Telegram botunu başlat
- */
+// ─── Render health-check sunucusu ────────────────────────────────────────────
+// Render, "No open ports" hatasını önlemek için en az bir port dinlenmesini ister.
+const app = express();
+const PORT = process.env.PORT || 10000;
+
+app.get('/', (_req, res) => res.send('Bot is running!'));
+
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`🌐 Health-check sunucusu port ${PORT} üzerinde dinliyor.`);
+});
+
+// ─── Ana başlatma ─────────────────────────────────────────────────────────────
 function main() {
-  // Zorunlu çevre değişkeni kontrolü
   const required = ['TELEGRAM_BOT_TOKEN', 'GEMINI_API_KEY', 'FIREBASE_SERVICE_ACCOUNT_PATH'];
   const missing = required.filter((key) => !process.env[key]);
 
